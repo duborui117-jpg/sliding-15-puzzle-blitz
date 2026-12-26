@@ -76,9 +76,9 @@ MOVES_BP = _build_moves()
 
 def _load_tables():
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "table.txt")
-    with open(path, "rb") as f:
-        raw = zlib.decompress(binascii.a2b_base64(f.read()), -15)
     m = 1 << 20
+    with open(path, "rb") as f:
+        raw = zlib.decompress(binascii.a2b_base64(f.read()), -15, 6 * m)
     return (
         raw[0:m],
         raw[m : 2 * m],
@@ -174,16 +174,16 @@ def solve_board(cells, tA0, tA1, tA2, tB0, tB1, tB2):
                 pushed = False
                 for nb, sh_nb, swap_tbl, md_tbl, oxA, rxA, oxB, rxB in moves_bp[b][prev_b]:
                     t = (u >> sh_nb) & 15
+                    v = u ^ swap_tbl[t]
+                    if best_get(v, 99) <= ng:
+                        continue
+                    best_g[v] = ng
                     nmd = md + md_tbl[t]
                     if nmd <= 1:
                         if not nmd:
                             return ng
                         if ng + 1 <= f:
                             return ng + 1
-                    v = u ^ swap_tbl[t]
-                    if best_get(v, 99) <= ng:
-                        continue
-                    best_g[v] = ng
 
                     go = ogA[t]
                     if not go:
